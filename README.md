@@ -120,10 +120,11 @@ Open [http://localhost:5173](http://localhost:5173) and start building! 🎉
 
 ## 📸 Screenshots
 
+### Home Page
 ![Home](screenshots/screenshot1.png)
-![Home](screenshots/screenshot2.png)
-![Home](screenshots/screenshot3.png)
-![Home](screenshots/screenshot4.png)
+
+### Board View
+![Board](screenshots/screenshot2.png)
 
 <br />
 

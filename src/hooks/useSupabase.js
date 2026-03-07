@@ -3,9 +3,18 @@ import { supabase } from '../lib/supabase'
 export function useSupabase() {
   const getBoards = async () => {
     try {
+      // Get current user
+      const { data: { user }, error: userError } = await supabase.auth.getUser()
+      
+      if (userError || !user) {
+        throw new Error('Not authenticated')
+      }
+
+      // Fetch only boards created by the current user
       const { data, error } = await supabase
         .from('boards')
         .select('*')
+        .eq('user_id', user.id)
         .order('created_at', { ascending: false })
       
       if (error) throw error
@@ -34,11 +43,19 @@ export function useSupabase() {
 
   const createBoard = async (name) => {
     try {
+      // Get current user
+      const { data: { user }, error: userError } = await supabase.auth.getUser()
+      
+      if (userError || !user) {
+        throw new Error('Not authenticated')
+      }
+
       const { data, error } = await supabase
         .from('boards')
         .insert([
           {
             name,
+            user_id: user.id,
             images: [],
             created_at: new Date().toISOString(),
           },

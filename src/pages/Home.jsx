@@ -175,20 +175,36 @@ export default function Home({ user, onLogout }) {
                   className="card cursor-pointer hover:border-amber-500/50 hover:bg-[#1a1a1a] transition group"
                 >
                   {/* Image Preview Grid */}
-                  <div className="grid grid-cols-2 grid-rows-2 h-48 bg-[#1a1a1a] relative overflow-hidden rounded-t-xl">
+                  <div className={`h-48 bg-[#1a1a1a] relative overflow-hidden rounded-t-xl ${
+                    board.images && board.images.length > 0
+                      ? board.images.length === 1
+                        ? 'flex items-center justify-center'
+                        : board.images.length === 2
+                        ? 'grid grid-cols-2'
+                        : board.images.length === 3
+                        ? 'grid grid-cols-3'
+                        : 'grid grid-cols-2 grid-rows-2'
+                      : 'flex items-center justify-center'
+                  }`}>
                     {board.images && board.images.length > 0 ? (
                       board.images.slice(0, 4).map((img, idx) => (
                         <img
                           key={idx}
                           src={img.urls?.small || img.url}
                           alt={img.alt_description || 'preview'}
-                          className="w-full h-full object-cover"
+                          className={`object-cover ${
+                            board.images.length === 1
+                              ? 'w-full h-full'
+                              : board.images.length === 2
+                              ? 'w-full h-full'
+                              : board.images.length === 3
+                              ? 'w-full h-full'
+                              : 'w-full h-full'
+                          }`}
                         />
                       ))
                     ) : (
-                      <div className="col-span-2 row-span-2 flex items-center justify-center text-gray-600">
-                        <span className="text-4xl">🖼️</span>
-                      </div>
+                      <span className="text-4xl">🖼️</span>
                     )}
 
                     {/* Delete Button */}

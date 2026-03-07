@@ -2,7 +2,7 @@
 
 <br />
 
-# 🎨 Moodboard
+<img src="./public/MoodBoard.png" alt="Moodboard Logo" width="250" />
 
 ### *Your personal visual inspiration space*
 

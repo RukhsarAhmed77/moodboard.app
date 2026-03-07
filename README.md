@@ -124,6 +124,7 @@ Open [http://localhost:5173](http://localhost:5173) and start building! 🎉
 ![Home](screenshots/Screenshot1.png)
 
 ### Board View
+![Home](screenshots/Screenshot2.png)
 
 <br />
 

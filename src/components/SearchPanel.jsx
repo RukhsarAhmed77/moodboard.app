@@ -10,28 +10,31 @@ export default function SearchPanel({ onImageSelect }) {
   const [isOpen, setIsOpen] = useState(true)
   const [showTrending, setShowTrending] = useState(true)
   const [searchTimeout, setSearchTimeout] = useState(null)
+  const [currentPage, setCurrentPage] = useState(1)
+  const [hasMore, setHasMore] = useState(false)
 
-  // Real-time search as user types
   useEffect(() => {
     if (searchTimeout) clearTimeout(searchTimeout)
 
     if (!query.trim()) {
       setResults([])
       setShowTrending(true)
+      setCurrentPage(1)
       return
     }
 
     setShowTrending(false)
     setLoading(true)
 
-    // Debounce search by 500ms
     const timeout = setTimeout(async () => {
       try {
         const response = await fetch(
-          `https://api.unsplash.com/search/photos?query=${encodeURIComponent(query)}&per_page=12&client_id=${UNSPLASH_API_KEY}`
+          `https://api.unsplash.com/search/photos?query=${encodeURIComponent(query)}&per_page=12&page=1&client_id=${UNSPLASH_API_KEY}`
         )
         const data = await response.json()
         setResults(data.results || [])
+        setCurrentPage(1)
+        setHasMore(data.results && data.results.length === 12)
       } catch (error) {
         console.error('Error fetching images:', error)
         if (UNSPLASH_API_KEY === 'DEMO_KEY') {
@@ -47,6 +50,25 @@ export default function SearchPanel({ onImageSelect }) {
     return () => clearTimeout(timeout)
   }, [query])
 
+  const loadMoreImages = async () => {
+    try {
+      setLoading(true)
+      const nextPage = currentPage + 1
+      const response = await fetch(
+        `https://api.unsplash.com/search/photos?query=${encodeURIComponent(query)}&per_page=12&page=${nextPage}&client_id=${UNSPLASH_API_KEY}`
+      )
+      const data = await response.json()
+      const newResults = data.results || []
+      setResults([...results, ...newResults])
+      setCurrentPage(nextPage)
+      setHasMore(newResults.length === 12)
+    } catch (error) {
+      console.error('Error loading more images:', error)
+    } finally {
+      setLoading(false)
+    }
+  }
+
   const handleTrendingClick = (category) => {
     setQuery(category)
   }
@@ -55,6 +77,8 @@ export default function SearchPanel({ onImageSelect }) {
     setQuery('')
     setResults([])
     setShowTrending(true)
+    setCurrentPage(1)
+    setHasMore(false)
   }
 
   const LoadingSkeleton = () => (
@@ -70,7 +94,6 @@ export default function SearchPanel({ onImageSelect }) {
 
   return (
     <div className={`bg-[#0a0a0a] border-l border-[#222222] flex flex-col transition-all ${isOpen ? 'w-80' : 'w-16'}`}>
-      {/* Header */}
       <div className="p-4 border-b border-[#222222] flex justify-between items-center">
         {isOpen && <h2 className="font-semibold text-white">Search Images</h2>}
         <button
@@ -84,7 +107,6 @@ export default function SearchPanel({ onImageSelect }) {
 
       {isOpen && (
         <>
-          {/* Search Form */}
           <div className="p-4 border-b border-[#222222]">
             <div className="relative">
               <input
@@ -105,7 +127,6 @@ export default function SearchPanel({ onImageSelect }) {
             </div>
           </div>
 
-          {/* Trending Categories */}
           {showTrending && (
             <div className="p-4 border-b border-[#222222]">
               <p className="text-xs text-gray-500 mb-3 uppercase tracking-wider font-semibold">
@@ -125,7 +146,6 @@ export default function SearchPanel({ onImageSelect }) {
             </div>
           )}
 
-          {/* Results */}
           <div className="flex-1 overflow-y-auto">
             {loading ? (
               <LoadingSkeleton />
@@ -154,6 +174,16 @@ export default function SearchPanel({ onImageSelect }) {
                     )}
                   </div>
                 ))}
+                
+                {hasMore && (
+                  <button
+                    onClick={loadMoreImages}
+                    disabled={loading}
+                    className="w-full mt-4 px-4 py-2 bg-amber-500 hover:bg-amber-600 disabled:bg-amber-500/50 text-white text-sm font-semibold rounded-lg transition"
+                  >
+                    {loading ? 'Loading...' : 'Load More'}
+                  </button>
+                )}
               </div>
             )}
           </div>
